@@ -61,9 +61,12 @@ const NoiseMaterial = shaderMaterial(
 
     void main() {
       // Noise calculation
-      float noise = snoise(vUv * 5.0 + uTime * 0.1);
-      // Map noise to 0.0 -> 1.0
-      noise = noise * 0.5 + 0.5;
+      // Reduced frequency (from 5.0 to 1.5) makes the noise larger and less chaotic
+      float rawNoise = snoise(vUv * 1.5 + uTime * 0.1);
+      
+      // Map noise to 0.0 -> 1.0, but reduce its contrast/intensity by 50%
+      // so it feels much softer and less harsh
+      float noise = rawNoise * 0.18;
       
       float p = uProgress;
       float alpha = 0.0;
@@ -108,8 +111,8 @@ const Scene = ({ registerTrigger }: { registerTrigger: (fn: (href: string) => vo
       // Intro animation (fill screen)
       gsap.to(materialRef.current.uniforms.uProgress, {
         value: 1.0,
-        duration: 1.0,
-        ease: 'power3.inOut',
+        duration: 1.5,
+        ease: 'power1.inOut',
         onComplete: () => {
           // Change route once screen is covered
           router.push(href);
@@ -118,14 +121,14 @@ const Scene = ({ registerTrigger }: { registerTrigger: (fn: (href: string) => vo
           setTimeout(() => {
             gsap.to(materialRef.current.uniforms.uProgress, {
               value: 2.0,
-              duration: 1.0,
-              ease: 'power3.inOut',
+              duration: 1.5,
+              ease: 'power1.inOut',
               onComplete: () => {
                  // Reset progress silently back to 0
                  materialRef.current.uniforms.uProgress.value = 0.0;
               }
             });
-          }, 150);
+          }, 200);
         }
       });
     });
